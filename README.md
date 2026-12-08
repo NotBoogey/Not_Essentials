@@ -1,6 +1,6 @@
 # ✦ Not_Essentials
 
-![Version](https://img.shields.io/badge/version-v1.0-00D4FF?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v1.1-00D4FF?style=for-the-badge)
 ![Minecraft](https://img.shields.io/badge/Minecraft-26.3-22C55E?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-25-F59E0B?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Paper%20%2F%20Purpur-API-8B5CF6?style=for-the-badge)
@@ -42,6 +42,6 @@ A lightweight, modern **Paper / Purpur 26.3** essentials & fast-travel plugin fe
 
 ## 🚀 Installation
 
-1. Download `Not_Essentials-1.0.jar` from the [Releases](https://github.com/th11rushbase1234com-commits/Not_Essentials/releases) page.
+1. Download `Not_Essentials-1.1.jar` from the [Releases](https://github.com/th11rushbase1234com-commits/Not_Essentials/releases) page.
 2. Drop it into your server's `plugins/` folder (Paper or Purpur **26.3**, Java **25**).
 3. Restart your server and configure `config.yml` & `tabs.yml` as needed.

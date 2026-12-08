@@ -4,6 +4,7 @@ import me.notEssentials.commands.WaystoneCommand;
 import me.notEssentials.gui.WaystoneGUI;
 import me.notEssentials.managers.WaystoneManager;
 import me.notEssentials.utils.SignInputUtil;
+import me.notEssentials.utils.WaystoneShrineBuilder;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -21,8 +22,10 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public final class WaystoneListener implements Listener {
 
@@ -69,14 +72,27 @@ public final class WaystoneListener implements Listener {
         if (!waystoneManager.isUnlocked(player, ws)) {
             waystoneManager.unlockWaystone(player, ws);
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
-            player.sendMessage(
-                    MM.deserialize("<gradient:#00D4FF:#007BFF>Waystone Unlocked</gradient> <dark_gray>>></dark_gray> <white>\"</white>")
+            player.sendActionBar(
+                    MM.deserialize("<yellow>Activated Waystone</yellow> : ")
                             .append(MM.deserialize(ws.getName()))
-                            .append(MM.deserialize("<white>\"</white>"))
+            );
+            WaystoneShrineBuilder.updateVisibilityForPlayer(
+                    JavaPlugin.getProvidingPlugin(WaystoneListener.class),
+                    player,
+                    waystoneManager
             );
         } else {
             WaystoneGUI.openWarpMenu(player, waystoneManager, ws);
         }
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        WaystoneShrineBuilder.updateVisibilityForPlayer(
+                JavaPlugin.getProvidingPlugin(WaystoneListener.class),
+                event.getPlayer(),
+                waystoneManager
+        );
     }
 
     @EventHandler

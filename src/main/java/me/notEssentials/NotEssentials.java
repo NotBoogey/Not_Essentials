@@ -34,13 +34,18 @@ public final class NotEssentials extends JavaPlugin {
             for (WaystoneManager.Waystone ws : waystoneManager.getAllWaystones()) {
                 org.bukkit.Location base = ws.getBaseLocation();
                 if (base == null || !base.getChunk().isLoaded()) continue;
-                base.getWorld().spawnParticle(
-                        org.bukkit.Particle.ENCHANT,
-                        base.getX() + 0.5,
-                        base.getY() + 2.6,
-                        base.getZ() + 0.5,
-                        6, 0.35, 0.35, 0.35, 0.1
-                );
+                for (org.bukkit.entity.Player player : base.getWorld().getPlayers()) {
+                    if (waystoneManager.isUnlocked(player, ws)
+                            && player.getLocation().distanceSquared(base) <= 48 * 48) {
+                        player.spawnParticle(
+                                org.bukkit.Particle.ENCHANT,
+                                base.getX() + 0.5,
+                                base.getY() + 2.6,
+                                base.getZ() + 0.5,
+                                6, 0.35, 0.35, 0.35, 0.1
+                        );
+                    }
+                }
             }
         }, 20L, 10L);
         VillageManager villageManager = new VillageManager(this, waystoneManager);

@@ -45,11 +45,32 @@ public final class WaystoneGUI {
             if (currentWaystone != null && ws.getId().equals(currentWaystone.getId())) {
                 continue;
             }
-            Component label = MM.deserialize("<#00D4FF>✦</#00D4FF> ").append(
-                    MM.deserialize(ws.getName())
-                            .decoration(TextDecoration.BOLD, false)
-                            .decoration(TextDecoration.ITALIC, false)
-            );
+            String distanceText;
+            if (currentWaystone != null) {
+                if (currentWaystone.getWorldName().equals(ws.getWorldName())) {
+                    double dx = ws.getX() - currentWaystone.getX();
+                    double dy = ws.getY() - currentWaystone.getY();
+                    double dz = ws.getZ() - currentWaystone.getZ();
+                    long meters = Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz));
+                    distanceText = meters + "m";
+                } else {
+                    distanceText = ws.getWorldName();
+                }
+            } else if (player.getWorld().getName().equals(ws.getWorldName())) {
+                Location pLoc = player.getLocation();
+                double dx = ws.getX() - pLoc.getX();
+                double dy = ws.getY() - pLoc.getY();
+                double dz = ws.getZ() - pLoc.getZ();
+                long meters = Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz));
+                distanceText = meters + "m";
+            } else {
+                distanceText = ws.getWorldName();
+            }
+
+            Component label = MM.deserialize(ws.getName())
+                    .decoration(TextDecoration.BOLD, false)
+                    .decoration(TextDecoration.ITALIC, false)
+                    .append(MM.deserialize("   <gray>" + distanceText + "</gray>"));
             Component tooltip = MM.deserialize(
                     "<gray>World: </gray><white>" + ws.getWorldName() + "</white>\n"
                             + "<gray>Location: </gray><aqua>" + ws.getX() + ", " + ws.getY() + ", " + ws.getZ() + "</aqua>\n"
@@ -63,26 +84,23 @@ public final class WaystoneGUI {
                             Location tpLoc = ws.getTeleportLocation();
                             if (tpLoc != null) {
                                 target.teleport(tpLoc);
-                                target.playSound(tpLoc, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.0f);
+                                target.playSound(tpLoc, Sound.BLOCK_PORTAL_TRAVEL, 1.0f, 1.0f);
                             }
                         }
                     }, ClickCallback.Options.builder().uses(1).build()))
                     .build());
         }
 
-        Component title = currentWaystone != null
-                ? MM.deserialize("<#00D4FF>✦</#00D4FF> ")
-                        .append(MM.deserialize(toSmallCapsMiniMessage(currentWaystone.getName()))
+        Component title = Component.text("Select your destination");
+
+        Component body = currentWaystone != null
+                ? MM.deserialize("<yellow>Current Location: </yellow>")
+                        .append(MM.deserialize(currentWaystone.getName())
                                 .decoration(TextDecoration.BOLD, false)
                                 .decoration(TextDecoration.ITALIC, false))
-                        .append(MM.deserialize(" <#00D4FF>✦</#00D4FF>"))
-                : MM.deserialize("<#00D4FF>✦</#00D4FF> <gradient:#00D4FF:#007BFF>ᴡᴀʏꜱᴛᴏɴᴇꜱ</gradient> <#00D4FF>✦</#00D4FF>");
+                : MM.deserialize("<yellow>Current Location: </yellow><gray>Unknown</gray>");
 
-        Component subtitle = buttons.isEmpty()
-                ? MM.deserialize("<dark_gray>━━━━━━━━━━</dark_gray>\n<gray>ɴᴏ ᴏᴛʜᴇʀ ᴜɴʟᴏᴄᴋᴇᴅ ᴡᴀʏꜱᴛᴏɴᴇꜱ</gray>\n<dark_gray>━━━━━━━━━━</dark_gray>")
-                : MM.deserialize("<dark_gray>━━━━━━━━━━</dark_gray>\n<gray>ꜱᴇʟᴇᴄᴛ ᴀ ᴅᴇꜱᴛɪɴᴀᴛɪᴏɴ</gray>\n<dark_gray>━━━━━━━━━━</dark_gray>");
-
-        ActionButton closeButton = ActionButton.builder(MM.deserialize("<red>ᴄʟᴏꜱᴇ</red>"))
+        ActionButton closeButton = ActionButton.builder(MM.deserialize("<red>Close</red>"))
                 .width(200)
                 .build();
 
@@ -93,7 +111,7 @@ public final class WaystoneGUI {
         Dialog dialog = Dialog.create(builder -> builder.empty()
                 .base(DialogBase.builder(title)
                         .body(List.of(
-                                DialogBody.plainMessage(subtitle)
+                                DialogBody.plainMessage(body)
                         ))
                         .build())
                 .type(dialogType)
