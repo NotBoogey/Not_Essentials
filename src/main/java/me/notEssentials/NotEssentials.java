@@ -1,0 +1,106 @@
+package me.notEssentials;
+
+import me.notEssentials.commands.NotEssentialsCommand;
+import me.notEssentials.commands.PlayerViewCommand;
+import me.notEssentials.commands.SpawnCommand;
+import me.notEssentials.commands.VanishCommand;
+import me.notEssentials.commands.WaystoneCommand;
+import me.notEssentials.listeners.JoinLeaveListener;
+import me.notEssentials.listeners.PlayerViewListener;
+import me.notEssentials.listeners.TabListener;
+import me.notEssentials.listeners.VanishListener;
+import me.notEssentials.listeners.VillageListener;
+import me.notEssentials.listeners.WaystoneListener;
+import me.notEssentials.managers.TabManager;
+import me.notEssentials.managers.VillageManager;
+import me.notEssentials.managers.WaystoneManager;
+import me.notEssentials.utils.SignInputUtil;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class NotEssentials extends JavaPlugin {
+
+    private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
+    private TabManager tabManager;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+
+        tabManager = new TabManager(this);
+        WaystoneManager waystoneManager = new WaystoneManager(this);
+        getServer().getScheduler().runTaskTimer(this, () -> {
+            for (WaystoneManager.Waystone ws : waystoneManager.getAllWaystones()) {
+                org.bukkit.Location base = ws.getBaseLocation();
+                if (base == null || !base.getChunk().isLoaded()) continue;
+                base.getWorld().spawnParticle(
+                        org.bukkit.Particle.ENCHANT,
+                        base.getX() + 0.5,
+                        base.getY() + 2.6,
+                        base.getZ() + 0.5,
+                        6, 0.35, 0.35, 0.35, 0.1
+                );
+            }
+        }, 20L, 10L);
+        VillageManager villageManager = new VillageManager(this, waystoneManager);
+        SignInputUtil signInputUtil = new SignInputUtil(this);
+        getServer().getPluginManager().registerEvents(signInputUtil, this);
+        getServer().getPluginManager().registerEvents(new JoinLeaveListener(this), this);
+        getServer().getPluginManager().registerEvents(new PlayerViewListener(signInputUtil), this);
+        getServer().getPluginManager().registerEvents(new VanishListener(this), this);
+        getServer().getPluginManager().registerEvents(new TabListener(tabManager), this);
+        getServer().getPluginManager().registerEvents(new VillageListener(villageManager), this);
+        getServer().getPluginManager().registerEvents(new WaystoneListener(waystoneManager, signInputUtil), this);
+
+        PluginCommand pvCommand = getCommand("playerview");
+        if (pvCommand != null) {
+            PlayerViewCommand executor = new PlayerViewCommand();
+            pvCommand.setExecutor(executor);
+            pvCommand.setTabCompleter(executor);
+        }
+
+        PluginCommand neCommand = getCommand("notessentials");
+        if (neCommand != null) {
+            NotEssentialsCommand neExecutor = new NotEssentialsCommand(this, tabManager, villageManager, waystoneManager);
+            neCommand.setExecutor(neExecutor);
+            neCommand.setTabCompleter(neExecutor);
+        }
+
+        SpawnCommand spawnCommand = new SpawnCommand(this);
+        PluginCommand setSpawnCmd = getCommand("setspawn");
+        if (setSpawnCmd != null) setSpawnCmd.setExecutor(spawnCommand);
+        PluginCommand spawnCmd = getCommand("spawn");
+        if (spawnCmd != null) spawnCmd.setExecutor(spawnCommand);
+
+        PluginCommand vanishCmd = getCommand("vanish");
+        if (vanishCmd != null) vanishCmd.setExecutor(new VanishCommand(this));
+
+        PluginCommand waystoneCmd = getCommand("waystone");
+        if (waystoneCmd != null) {
+            WaystoneCommand wsExecutor = new WaystoneCommand(waystoneManager);
+            waystoneCmd.setExecutor(wsExecutor);
+            waystoneCmd.setTabCompleter(wsExecutor);
+        }
+
+        String version = getPluginMeta().getVersion();
+        getComponentLogger().info(MINI_MESSAGE.deserialize(
+                "<gradient:#00D4FF:#007BFF>Not Essentials</gradient> <dark_gray>>></dark_gray> "
+                        + "<gray>Status:</gray> <green>ENABLED</green> "
+                        + "<dark_gray>|</dark_gray> <gray>Version:</gray> <aqua>v" + version + "</aqua>"
+        ));
+    }
+
+    @Override
+    public void onDisable() {
+        if (tabManager != null) {
+            tabManager.stop();
+        }
+        String version = getPluginMeta().getVersion();
+        getComponentLogger().info(MINI_MESSAGE.deserialize(
+                "<gradient:#00D4FF:#007BFF>Not Essentials</gradient> <dark_gray>>></dark_gray> "
+                        + "<gray>Status:</gray> <red>DISABLED</red> "
+                        + "<dark_gray>|</dark_gray> <gray>Version:</gray> <aqua>v" + version + "</aqua>"
+        ));
+    }
+}

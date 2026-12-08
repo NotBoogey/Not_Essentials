@@ -1,0 +1,24 @@
+# Not Essentials - Custom TAB Configuration
+# Supports:
+#   - MiniMessage: <gray>, <aqua>, <#00D4FF>, <gradient:#00D4FF:#007BFF>Text</gradient>
+#   - Legacy & Hex: &a, &l, &#00D4FF
+#   - Built-in Placeholders: %player%, %online%, %max_players%, %ping%, %tps%, %world%, %health%, %food%, %xp_level%, %time%
+#   - PlaceholderAPI placeholders (if PlaceholderAPI is installed)
+
+enabled: true
+update-interval-ticks: 20
+
+header:
+  - ""
+  - "<gradient:#00D4FF:#007BFF>Not Essentials</gradient>"
+  - "<dark_gray>────────────────────────</dark_gray>"
+  - "<gray>Welcome, </gray><aqua>%player%</aqua>"
+  - ""
+
+footer:
+  - ""
+  - "<gray>Online: </gray><aqua>%online%</aqua><dark_gray>/</dark_gray><gray>%max_players%</gray> <dark_gray>|</dark_gray> <gray>Ping: </gray><green>%ping%ms</green> <dark_gray>|</dark_gray> <gray>TPS: </gray><green>%tps%</green>"
+  - "<dark_gray>────────────────────────</dark_gray>"
+  - ""
+
+player-format: "<gray>%player%</gray>"

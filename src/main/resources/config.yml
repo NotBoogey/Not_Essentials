@@ -1,0 +1,7 @@
+# Not Essentials Configuration
+# Supports MiniMessage color tags (e.g. <gray>, <green>, <red>, <aqua>, <#00D4FF>)
+# Use <player> as a placeholder for the player's name.
+
+messages:
+  join: "<dark_gray>[</dark_gray><green>+</green><dark_gray>]</dark_gray> <aqua><player></aqua> <gray>Connected!</gray>"
+  leave: "<dark_gray>[</dark_gray><red>-</red><dark_gray>]</dark_gray> <aqua><player></aqua> <gray>Disconnected!</gray>"

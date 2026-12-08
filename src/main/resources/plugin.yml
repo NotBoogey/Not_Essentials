@@ -1,0 +1,61 @@
+name: Not_Essentials
+version: '${version}'
+
+main: me.notEssentials.NotEssentials
+api-version: '1.21'
+load: POSTWORLD
+
+authors: [ Not_Boogey ]
+softdepend: [ PlaceholderAPI ]
+
+commands:
+  notessentials:
+    description: Manage Not Essentials plugin
+    aliases: [ ne ]
+    usage: /<command> reload
+    permission: not.admin
+  playerview:
+    description: View and manage a player's profile
+    aliases: [ pv ]
+    usage: /<command> <player>
+    permission: not.playerview.admin
+  setspawn:
+    description: Set the server spawn location
+    usage: /<command>
+    permission: not.setspawn
+  spawn:
+    description: Teleport to the server spawn
+    usage: /<command>
+    permission: not.spawn
+  vanish:
+    description: Completely hide yourself from other players
+    aliases: [ v ]
+    usage: /<command>
+    permission: not.vanish
+  waystone:
+    description: Create and manage Waystones
+    usage: /<command> <create [x y z] | list>
+    permission: not.waystone.admin
+
+permissions:
+  not.admin:
+    description: Allows access to /ne reload
+    default: op
+  not.playerview.admin:
+    description: Allows access to /playerview
+    default: op
+  not.setspawn:
+    description: Allows setting spawn
+    default: op
+  not.spawn:
+    description: Allows teleporting to spawn
+    default: true
+  not.vanish:
+    description: Allows using /vanish
+    default: op
+  not.vanish.see:
+    description: Allows seeing vanished players
+    default: op
+  not.waystone.admin:
+    description: Allows creating, managing, and breaking Waystones
+    default: op
