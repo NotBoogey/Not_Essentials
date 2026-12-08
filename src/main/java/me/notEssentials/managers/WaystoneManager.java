@@ -160,6 +160,17 @@ public final class WaystoneManager {
         return waystones.get(id);
     }
 
+    public void refreshAllWaystoneSkins() {
+        for (Waystone ws : waystones.values()) {
+            Location base = ws.getBaseLocation();
+            if (base == null || !base.getChunk().isLoaded()) continue;
+            WaystoneShrineBuilder.buildAt(base);
+        }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            WaystoneShrineBuilder.updateVisibilityForPlayer(plugin, player, this);
+        }
+    }
+
     private void registerBlocks(Waystone ws) {
         String w = ws.getWorldName();
         int cx = ws.getX();

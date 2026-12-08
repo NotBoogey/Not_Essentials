@@ -11,6 +11,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -45,6 +46,10 @@ public final class WaystoneGUI {
             if (currentWaystone != null && ws.getId().equals(currentWaystone.getId())) {
                 continue;
             }
+            Component nameComp = MM.deserialize(ws.getName())
+                    .decoration(TextDecoration.BOLD, false)
+                    .decoration(TextDecoration.ITALIC, false);
+            String plainName = PlainTextComponentSerializer.plainText().serialize(nameComp);
             String distanceText;
             if (currentWaystone != null) {
                 if (currentWaystone.getWorldName().equals(ws.getWorldName())) {
@@ -67,10 +72,11 @@ public final class WaystoneGUI {
                 distanceText = ws.getWorldName();
             }
 
-            Component label = MM.deserialize(ws.getName())
-                    .decoration(TextDecoration.BOLD, false)
-                    .decoration(TextDecoration.ITALIC, false)
-                    .append(MM.deserialize("   <gray>" + distanceText + "</gray>"));
+            int rightPad = Math.max(2, 16 - (plainName.length() / 2) - distanceText.length());
+            int leftPad = distanceText.length() + rightPad;
+            Component label = Component.text(" ".repeat(leftPad))
+                    .append(nameComp)
+                    .append(MM.deserialize(" ".repeat(rightPad) + "<gray>" + distanceText + "</gray>"));
             Component tooltip = MM.deserialize(
                     "<gray>World: </gray><white>" + ws.getWorldName() + "</white>\n"
                             + "<gray>Location: </gray><aqua>" + ws.getX() + ", " + ws.getY() + ", " + ws.getZ() + "</aqua>\n"

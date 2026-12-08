@@ -76,11 +76,30 @@ public final class WaystoneListener implements Listener {
                     MM.deserialize("<yellow>Activated Waystone</yellow> : ")
                             .append(MM.deserialize(ws.getName()))
             );
-            WaystoneShrineBuilder.updateVisibilityForPlayer(
-                    JavaPlugin.getProvidingPlugin(WaystoneListener.class),
-                    player,
-                    waystoneManager
-            );
+            org.bukkit.plugin.Plugin plugin = JavaPlugin.getProvidingPlugin(WaystoneListener.class);
+            Location center = new Location(ws.getBaseLocation().getWorld(), ws.getX() + 0.5, ws.getY() + 1.5, ws.getZ() + 0.5);
+            new org.bukkit.scheduler.BukkitRunnable() {
+                int tick = 0;
+                @Override
+                public void run() {
+                    if (!player.isOnline() || tick >= 16) {
+                        if (player.isOnline()) {
+                            WaystoneShrineBuilder.updateVisibilityForPlayer(plugin, player, waystoneManager);
+                            player.spawnParticle(org.bukkit.Particle.SOUL_FIRE_FLAME, center.clone().add(0, 0.5, 0), 16, 0.25, 0.35, 0.25, 0.02);
+                        }
+                        cancel();
+                        return;
+                    }
+                    double angle = tick * 0.6;
+                    double yOff = (tick / 16.0) * 1.1;
+                    player.spawnParticle(
+                            org.bukkit.Particle.END_ROD,
+                            center.clone().add(Math.cos(angle) * 0.45, yOff, Math.sin(angle) * 0.45),
+                            2, 0.02, 0.02, 0.02, 0.0
+                    );
+                    tick += 2;
+                }
+            }.runTaskTimer(plugin, 0L, 2L);
         } else {
             WaystoneGUI.openWarpMenu(player, waystoneManager, ws);
         }

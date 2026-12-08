@@ -5,6 +5,7 @@ import me.notEssentials.commands.PlayerViewCommand;
 import me.notEssentials.commands.SpawnCommand;
 import me.notEssentials.commands.VanishCommand;
 import me.notEssentials.commands.WaystoneCommand;
+import me.notEssentials.listeners.ForbiddenItemListener;
 import me.notEssentials.listeners.JoinLeaveListener;
 import me.notEssentials.listeners.PlayerViewListener;
 import me.notEssentials.listeners.TabListener;
@@ -44,6 +45,13 @@ public final class NotEssentials extends JavaPlugin {
                                 base.getZ() + 0.5,
                                 6, 0.35, 0.35, 0.35, 0.1
                         );
+                        player.spawnParticle(
+                                org.bukkit.Particle.FIREFLY,
+                                base.getX() + 0.5,
+                                base.getY() + 2.0,
+                                base.getZ() + 0.5,
+                                2, 0.8, 0.9, 0.8, 0.01
+                        );
                     }
                 }
             }
@@ -57,6 +65,7 @@ public final class NotEssentials extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new TabListener(tabManager), this);
         getServer().getPluginManager().registerEvents(new VillageListener(villageManager), this);
         getServer().getPluginManager().registerEvents(new WaystoneListener(waystoneManager, signInputUtil), this);
+        getServer().getPluginManager().registerEvents(new ForbiddenItemListener(this), this);
 
         PluginCommand pvCommand = getCommand("playerview");
         if (pvCommand != null) {

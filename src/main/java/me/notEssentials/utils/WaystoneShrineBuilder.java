@@ -83,24 +83,37 @@ public final class WaystoneShrineBuilder {
             setStair(world.getBlockAt(cx + i, cy, cz + 2), BlockFace.NORTH);
         }
 
-        // 4-block-tall corner pillars (cy+1..cy+4) of POLISHED_ANDESITE at (cx±1, cz±1)
-        for (int dx : new int[]{-1, 1}) {
-            for (int dz : new int[]{-1, 1}) {
-                for (int y = cy + 1; y <= cy + 4; y++) {
+        // 4-block-tall corner pillars (cy..cy+4) of POLISHED_ANDESITE at outer corners (cx±2, cz±2)
+        for (int dx : new int[]{-2, 2}) {
+            for (int dz : new int[]{-2, 2}) {
+                for (int y = cy; y <= cy + 4; y++) {
                     world.getBlockAt(cx + dx, y, cz + dz).setType(Material.POLISHED_ANDESITE, false);
                 }
             }
         }
 
-        // Connect corner pillars at cy+4 along the 4 edges with STONE_BRICKS / MOSSY_STONE_BRICKS
-        world.getBlockAt(cx - 1, cy + 4, cz).setType(Material.STONE_BRICKS, false);
-        world.getBlockAt(cx + 1, cy + 4, cz).setType(Material.MOSSY_STONE_BRICKS, false);
-        world.getBlockAt(cx, cy + 4, cz - 1).setType(Material.MOSSY_STONE_BRICKS, false);
-        world.getBlockAt(cx, cy + 4, cz + 1).setType(Material.STONE_BRICKS, false);
+        // Connect outer corner pillars at cy+4 along the outer perimeter (dx=±2 or dz=±2)
+        for (int i = -1; i <= 1; i++) {
+            world.getBlockAt(cx - 2, cy + 4, cz + i).setType(i == 0 ? Material.MOSSY_STONE_BRICKS : Material.STONE_BRICKS, false);
+            world.getBlockAt(cx + 2, cy + 4, cz + i).setType(i == 0 ? Material.STONE_BRICKS : Material.MOSSY_STONE_BRICKS, false);
+            world.getBlockAt(cx + i, cy + 4, cz - 2).setType(i == 0 ? Material.MOSSY_STONE_BRICKS : Material.STONE_BRICKS, false);
+            world.getBlockAt(cx + i, cy + 4, cz + 2).setType(i == 0 ? Material.STONE_BRICKS : Material.MOSSY_STONE_BRICKS, false);
+        }
 
-        // Middle obelisk: two ItemDisplays (PLAYER_HEAD, scaled 1.1f x 2.2f x 1.1f at cx+0.5, cy+1.95, cz+0.5)
-        spawnHeadDisplay(world, cx + 0.5, cy + 1.95, cz + 0.5, INACTIVE_TEXTURE, INACTIVE_TAG);
-        spawnHeadDisplay(world, cx + 0.5, cy + 1.95, cz + 0.5, ACTIVE_TEXTURE, ACTIVE_TAG);
+        // 8-part Waystones-mod-style obelisk: 3-step base, dual PLAYER_HEAD middle, 3-step overhanging top
+        spawnBlockDisplay(world, cx + 0.025, cy + 1.0, cz + 0.025, 0.95f, 0.25f, 0.95f, Material.POLISHED_ANDESITE);
+        spawnBlockDisplay(world, cx + 0.11, cy + 1.25, cz + 0.11, 0.78f, 0.15f, 0.78f, Material.POLISHED_ANDESITE);
+        spawnBlockDisplay(world, cx + 0.19, cy + 1.40, cz + 0.19, 0.62f, 0.12f, 0.62f, Material.POLISHED_ANDESITE);
+
+        Plugin cfgPlugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(WaystoneShrineBuilder.class);
+        String inactiveUrl = cfgPlugin.getConfig().getString("waystones.inactive-texture", INACTIVE_TEXTURE);
+        String activeUrl = cfgPlugin.getConfig().getString("waystones.active-texture", ACTIVE_TEXTURE);
+        spawnHeadDisplay(world, cx + 0.5, cy + 1.97, cz + 0.5, inactiveUrl, INACTIVE_TAG);
+        spawnHeadDisplay(world, cx + 0.5, cy + 1.97, cz + 0.5, activeUrl, ACTIVE_TAG);
+
+        spawnBlockDisplay(world, cx + 0.075, cy + 2.42, cz + 0.075, 0.85f, 0.15f, 0.85f, Material.POLISHED_ANDESITE);
+        spawnBlockDisplay(world, cx + 0.175, cy + 2.57, cz + 0.175, 0.65f, 0.12f, 0.65f, Material.POLISHED_ANDESITE);
+        spawnBlockDisplay(world, cx + 0.275, cy + 2.69, cz + 0.275, 0.45f, 0.12f, 0.45f, Material.POLISHED_ANDESITE);
 
         world.spawn(new Location(world, cx + 0.5, cy + 1.0, cz + 0.5), Interaction.class, interaction -> {
             interaction.setInteractionWidth(0.6f);
@@ -109,6 +122,20 @@ public final class WaystoneShrineBuilder {
             interaction.addScoreboardTag(PILLAR_TAG);
             interaction.setPersistent(true);
         });
+
+        Plugin plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(WaystoneShrineBuilder.class);
+        for (Player p : world.getPlayers()) {
+            if (p.getLocation().distanceSquared(new Location(world, cx + 0.5, cy + 1.0, cz + 0.5)) <= 48 * 48) {
+                for (Entity entity : world.getNearbyEntities(new Location(world, cx + 0.5, cy + 1.5, cz + 0.5), 1.5, 2.0, 1.5)) {
+                    if (!(entity instanceof ItemDisplay display)) continue;
+                    if (display.getScoreboardTags().contains(ACTIVE_TAG)) {
+                        p.hideEntity(plugin, display);
+                    } else if (display.getScoreboardTags().contains(INACTIVE_TAG)) {
+                        p.showEntity(plugin, display);
+                    }
+                }
+            }
+        }
     }
 
     private static void setStair(Block block, BlockFace facing) {
@@ -117,6 +144,21 @@ public final class WaystoneShrineBuilder {
             stairs.setFacing(facing);
             block.setBlockData(stairs, false);
         }
+    }
+
+    private static void spawnBlockDisplay(World world, double x, double y, double z,
+                                          float sx, float sy, float sz, Material material) {
+        world.spawn(new Location(world, x, y, z), BlockDisplay.class, display -> {
+            display.setBlock(material.createBlockData());
+            display.setTransformation(new Transformation(
+                    new Vector3f(0f, 0f, 0f),
+                    new AxisAngle4f(0f, 0f, 0f, 1f),
+                    new Vector3f(sx, sy, sz),
+                    new AxisAngle4f(0f, 0f, 0f, 1f)
+            ));
+            display.addScoreboardTag(PILLAR_TAG);
+            display.setPersistent(true);
+        });
     }
 
     private static void spawnHeadDisplay(World world, double x, double y, double z, String textureUrl, String stateTag) {
@@ -135,10 +177,11 @@ public final class WaystoneShrineBuilder {
 
         world.spawn(new Location(world, x, y, z), ItemDisplay.class, display -> {
             display.setItemStack(head);
+            display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setTransformation(new Transformation(
                     new Vector3f(0f, 0f, 0f),
                     new AxisAngle4f(0f, 0f, 0f, 1f),
-                    new Vector3f(1.1f, 2.2f, 1.1f),
+                    new Vector3f(1.1f, 2.6f, 1.1f),
                     new AxisAngle4f(0f, 0f, 0f, 1f)
             ));
             display.addScoreboardTag(PILLAR_TAG);
@@ -170,6 +213,19 @@ public final class WaystoneShrineBuilder {
             world.getBlockAt(cx + 2, cy, cz + i).setType(Material.AIR, false);
             world.getBlockAt(cx + i, cy, cz - 2).setType(Material.AIR, false);
             world.getBlockAt(cx + i, cy, cz + 2).setType(Material.AIR, false);
+
+            world.getBlockAt(cx - 2, cy + 4, cz + i).setType(Material.AIR, false);
+            world.getBlockAt(cx + 2, cy + 4, cz + i).setType(Material.AIR, false);
+            world.getBlockAt(cx + i, cy + 4, cz - 2).setType(Material.AIR, false);
+            world.getBlockAt(cx + i, cy + 4, cz + 2).setType(Material.AIR, false);
+        }
+
+        for (int dx : new int[]{-2, 2}) {
+            for (int dz : new int[]{-2, 2}) {
+                for (int y = cy + 4; y >= cy; y--) {
+                    world.getBlockAt(cx + dx, y, cz + dz).setType(Material.AIR, false);
+                }
+            }
         }
     }
 

@@ -41,6 +41,7 @@ public final class NotEssentialsCommand implements CommandExecutor, TabCompleter
             tabManager.reload();
             villageManager.load();
             waystoneManager.load();
+            waystoneManager.refreshAllWaystoneSkins();
             sender.sendMessage(MM.deserialize(
                     "<gradient:#00D4FF:#007BFF>Not Essentials</gradient> <dark_gray>>></dark_gray> <green>All configurations reloaded.</green>"
             ));

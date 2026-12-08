@@ -5,3 +5,7 @@
 messages:
   join: "<dark_gray>[</dark_gray><green>+</green><dark_gray>]</dark_gray> <aqua><player></aqua> <gray>Connected!</gray>"
   leave: "<dark_gray>[</dark_gray><red>-</red><dark_gray>]</dark_gray> <aqua><player></aqua> <gray>Disconnected!</gray>"
+
+waystones:
+  inactive-texture: "http://textures.minecraft.net/texture/ed0f1599e754954cd1106a0869786c667133a9cbce710f4a64332fb3efee54f6"
+  active-texture: "http://textures.minecraft.net/texture/8686d96ad8e58a86a5a28326c99fde9d4981e46c09eae51e7a986190cd36b0f"
