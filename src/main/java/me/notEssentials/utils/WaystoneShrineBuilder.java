@@ -8,11 +8,14 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Stairs;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Shulker;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.plugin.Plugin;
@@ -100,9 +103,9 @@ public final class WaystoneShrineBuilder {
             world.getBlockAt(cx + i, cy + 4, cz + 2).setType(i == 0 ? Material.STONE_BRICKS : Material.MOSSY_STONE_BRICKS, false);
         }
 
-        // Solid collision for the 2-block-tall obelisk
-        world.getBlockAt(cx, cy + 1, cz).setType(Material.BARRIER, false);
-        world.getBlockAt(cx, cy + 2, cz).setType(Material.BARRIER, false);
+        // Solid collision without block outlines (invisible scaled Shulkers)
+        spawnCollisionShulker(world, cx + 0.5, cy + 1.0, cz + 0.5);
+        spawnCollisionShulker(world, cx + 0.5, cy + 2.0, cz + 0.5);
 
         // 8-part Waystones-mod-style obelisk: 3-step base, dual PLAYER_HEAD middle, 3-step overhanging top
         spawnBlockDisplay(world, cx + 0.025, cy + 1.0, cz + 0.025, 0.95f, 0.25f, 0.95f, Material.POLISHED_ANDESITE);
@@ -233,10 +236,25 @@ public final class WaystoneShrineBuilder {
         }
     }
 
+    private static void spawnCollisionShulker(World world, double x, double y, double z) {
+        world.spawn(new Location(world, x, y, z), Shulker.class, shulker -> {
+            shulker.setAI(false);
+            shulker.setSilent(true);
+            shulker.setInvulnerable(true);
+            shulker.setInvisible(true);
+            shulker.setPersistent(true);
+            AttributeInstance scale = shulker.getAttribute(Attribute.SCALE);
+            if (scale != null) {
+                scale.setBaseValue(0.65);
+            }
+            shulker.addScoreboardTag(PILLAR_TAG);
+        });
+    }
+
     private static void removeNearbyPillarDisplays(World world, int cx, int cy, int cz) {
         Location center = new Location(world, cx + 0.5, cy + 1.5, cz + 0.5);
         for (Entity entity : world.getNearbyEntities(center, 2.5, 2.5, 2.5)) {
-            if ((entity instanceof BlockDisplay || entity instanceof ItemDisplay || entity instanceof Interaction)
+            if ((entity instanceof BlockDisplay || entity instanceof ItemDisplay || entity instanceof Interaction || entity instanceof Shulker)
                     && entity.getScoreboardTags().contains(PILLAR_TAG)) {
                 entity.remove();
             }
