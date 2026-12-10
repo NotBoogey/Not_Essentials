@@ -4,51 +4,90 @@ version: '${version}'
 main: me.notEssentials.NotEssentials
 api-version: '1.21'
 load: POSTWORLD
-
-authors: [ Not_Boogey ]
-softdepend: [ PlaceholderAPI ]
+softdepend: [PlaceholderAPI]
 
 commands:
   notessentials:
-    description: Manage Not Essentials plugin
-    aliases: [ ne ]
-    usage: /<command> reload
-    permission: not.admin
+    description: Not Essentials main command
+    aliases: [ne]
+    usage: /<command> <reload>
   playerview:
-    description: View and manage a player's profile
-    aliases: [ pv ]
+    description: Inspect a player's profile and inventory
+    aliases: [pv]
     usage: /<command> <player>
-    permission: not.playerview.admin
   setspawn:
     description: Set the server spawn location
     usage: /<command>
-    permission: not.setspawn
   spawn:
     description: Teleport to the server spawn
     usage: /<command>
-    permission: not.spawn
   vanish:
-    description: Completely hide yourself from other players
-    aliases: [ v ]
+    description: Toggle ghost vanish mode
+    aliases: [v]
     usage: /<command>
-    permission: not.vanish
   waystone:
-    description: Create and manage Waystones
+    description: Manage waystones
+    aliases: [ws]
     usage: /<command> <create [x y z] | list>
-    permission: not.waystone.admin
+  gamemode:
+    description: Change gamemode
+    aliases: [gm]
+    usage: /<command> <creative|survival|adventure|spectator> [player]
+  gmc:
+    description: Set gamemode to Creative
+    usage: /<command> [player]
+  gms:
+    description: Set gamemode to Survival
+    usage: /<command> [player]
+  gma:
+    description: Set gamemode to Adventure
+    usage: /<command> [player]
+  gmsp:
+    description: Set gamemode to Spectator
+    usage: /<command> [player]
+  god:
+    description: Toggle god mode
+    usage: /<command> [player]
 
 permissions:
   not.admin:
-    description: Allows access to /ne reload
+    description: Master admin permission granting all Not_Essentials abilities
     default: op
-  not.playerview.admin:
-    description: Allows access to /playerview
+    children:
+      not.reload: true
+      not.waystone.admin: true
+      not.playerview: true
+      not.setspawn: true
+      not.spawn: true
+      not.vanish: true
+      not.vanish.see: true
+      not.gamemode: true
+      not.gamemode.others: true
+      not.god: true
+      not.god.others: true
+  not.reload:
+    description: Allows reloading plugin configs
+    default: op
+  not.waystone.admin:
+    description: Allows all waystone admin commands
+    default: op
+    children:
+      not.waystone.create: true
+      not.waystone.list: true
+  not.waystone.create:
+    description: Allows creating waystones
+    default: op
+  not.waystone.list:
+    description: Allows listing and managing waystones
+    default: op
+  not.playerview:
+    description: Allows using /playerview
     default: op
   not.setspawn:
-    description: Allows setting spawn
+    description: Allows using /setspawn
     default: op
   not.spawn:
-    description: Allows teleporting to spawn
+    description: Allows using /spawn
     default: true
   not.vanish:
     description: Allows using /vanish
@@ -56,6 +95,15 @@ permissions:
   not.vanish.see:
     description: Allows seeing vanished players
     default: op
-  not.waystone.admin:
-    description: Allows creating, managing, and breaking Waystones
+  not.gamemode:
+    description: Allows changing own gamemode
+    default: op
+  not.gamemode.others:
+    description: Allows changing other players' gamemode
+    default: op
+  not.god:
+    description: Allows toggling god mode for self
+    default: op
+  not.god.others:
+    description: Allows toggling god mode for others
     default: op

@@ -1,5 +1,7 @@
 package me.notEssentials;
 
+import me.notEssentials.commands.GamemodeCommand;
+import me.notEssentials.commands.GodCommand;
 import me.notEssentials.commands.NotEssentialsCommand;
 import me.notEssentials.commands.PlayerViewCommand;
 import me.notEssentials.commands.SpawnCommand;
@@ -89,6 +91,23 @@ public final class NotEssentials extends JavaPlugin {
 
         PluginCommand vanishCmd = getCommand("vanish");
         if (vanishCmd != null) vanishCmd.setExecutor(new VanishCommand(this));
+
+        GamemodeCommand gmCmd = new GamemodeCommand();
+        for (String name : new String[]{"gamemode", "gmc", "gms", "gma", "gmsp"}) {
+            PluginCommand cmd = getCommand(name);
+            if (cmd != null) {
+                cmd.setExecutor(gmCmd);
+                cmd.setTabCompleter(gmCmd);
+            }
+        }
+
+        GodCommand godCmd = new GodCommand();
+        getServer().getPluginManager().registerEvents(godCmd, this);
+        PluginCommand god = getCommand("god");
+        if (god != null) {
+            god.setExecutor(godCmd);
+            god.setTabCompleter(godCmd);
+        }
 
         PluginCommand waystoneCmd = getCommand("waystone");
         if (waystoneCmd != null) {

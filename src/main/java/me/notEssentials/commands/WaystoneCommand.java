@@ -18,6 +18,8 @@ public final class WaystoneCommand implements CommandExecutor, TabCompleter {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
     public static final String PERM_ADMIN = "not.waystone.admin";
+    public static final String PERM_CREATE = "not.waystone.create";
+    public static final String PERM_LIST = "not.waystone.list";
     private final WaystoneManager waystoneManager;
 
     public WaystoneCommand(WaystoneManager waystoneManager) {
@@ -31,12 +33,11 @@ public final class WaystoneCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (!player.hasPermission(PERM_ADMIN)) {
-            player.sendMessage(MM.deserialize("<red>You do not have permission to use this command.</red>"));
-            return true;
-        }
-
         if (args.length >= 1 && args[0].equalsIgnoreCase("create")) {
+            if (!player.hasPermission(PERM_CREATE)) {
+                player.sendMessage(MM.deserialize("<red>You do not have permission to use this command.</red>"));
+                return true;
+            }
             Location targetLoc = player.getLocation().getBlock().getLocation();
             if (args.length == 4) {
                 try {
@@ -60,6 +61,10 @@ public final class WaystoneCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 1 && args[0].equalsIgnoreCase("list")) {
+            if (!player.hasPermission(PERM_LIST)) {
+                player.sendMessage(MM.deserialize("<red>You do not have permission to use this command.</red>"));
+                return true;
+            }
             WaystoneGUI.openAdminList(player, waystoneManager);
             return true;
         }
@@ -70,8 +75,11 @@ public final class WaystoneCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1 && sender.hasPermission(PERM_ADMIN)) {
-            return List.of("create", "list");
+        if (args.length == 1) {
+            List<String> subs = new java.util.ArrayList<>();
+            if (sender.hasPermission(PERM_CREATE)) subs.add("create");
+            if (sender.hasPermission(PERM_LIST)) subs.add("list");
+            return subs;
         }
         return List.of();
     }

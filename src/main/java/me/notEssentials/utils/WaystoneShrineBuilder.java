@@ -100,6 +100,10 @@ public final class WaystoneShrineBuilder {
             world.getBlockAt(cx + i, cy + 4, cz + 2).setType(i == 0 ? Material.STONE_BRICKS : Material.MOSSY_STONE_BRICKS, false);
         }
 
+        // Solid collision for the 2-block-tall obelisk
+        world.getBlockAt(cx, cy + 1, cz).setType(Material.BARRIER, false);
+        world.getBlockAt(cx, cy + 2, cz).setType(Material.BARRIER, false);
+
         // 8-part Waystones-mod-style obelisk: 3-step base, dual PLAYER_HEAD middle, 3-step overhanging top
         spawnBlockDisplay(world, cx + 0.025, cy + 1.0, cz + 0.025, 0.95f, 0.25f, 0.95f, Material.POLISHED_ANDESITE);
         spawnBlockDisplay(world, cx + 0.11, cy + 1.25, cz + 0.11, 0.78f, 0.15f, 0.78f, Material.POLISHED_ANDESITE);
@@ -108,8 +112,8 @@ public final class WaystoneShrineBuilder {
         Plugin cfgPlugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(WaystoneShrineBuilder.class);
         String inactiveUrl = cfgPlugin.getConfig().getString("waystones.inactive-texture", INACTIVE_TEXTURE);
         String activeUrl = cfgPlugin.getConfig().getString("waystones.active-texture", ACTIVE_TEXTURE);
-        spawnHeadDisplay(world, cx + 0.5, cy + 1.97, cz + 0.5, inactiveUrl, INACTIVE_TAG);
-        spawnHeadDisplay(world, cx + 0.5, cy + 1.97, cz + 0.5, activeUrl, ACTIVE_TAG);
+        spawnHeadDisplay(world, cx + 0.5, cy + 1.91, cz + 0.5, inactiveUrl, INACTIVE_TAG);
+        spawnHeadDisplay(world, cx + 0.5, cy + 1.91, cz + 0.5, activeUrl, ACTIVE_TAG);
 
         spawnBlockDisplay(world, cx + 0.075, cy + 2.42, cz + 0.075, 0.85f, 0.15f, 0.85f, Material.POLISHED_ANDESITE);
         spawnBlockDisplay(world, cx + 0.175, cy + 2.57, cz + 0.175, 0.65f, 0.12f, 0.65f, Material.POLISHED_ANDESITE);
@@ -181,7 +185,7 @@ public final class WaystoneShrineBuilder {
             display.setTransformation(new Transformation(
                     new Vector3f(0f, 0f, 0f),
                     new AxisAngle4f(0f, 0f, 0f, 1f),
-                    new Vector3f(1.1f, 2.6f, 1.1f),
+                    new Vector3f(1.1f, 2.1f, 1.1f),
                     new AxisAngle4f(0f, 0f, 0f, 1f)
             ));
             display.addScoreboardTag(PILLAR_TAG);

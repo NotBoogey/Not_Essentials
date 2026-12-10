@@ -31,7 +31,7 @@ public final class NotEssentialsCommand implements CommandExecutor, TabCompleter
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        if (!sender.hasPermission(PERMISSION)) {
+        if (!sender.hasPermission("not.reload")) {
             sender.sendMessage(MM.deserialize("<red>You do not have permission to use this command.</red>"));
             return true;
         }
