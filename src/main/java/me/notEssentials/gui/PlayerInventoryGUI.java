@@ -21,7 +21,7 @@ public final class PlayerInventoryGUI {
     private static final MiniMessage MM = MiniMessage.miniMessage();
 
     private static Component clean(String mm) {
-        return clean(mm).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, false);
+        return MM.deserialize(mm).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, false);
     }
     public static final int SLOT_BACK = 53;
 

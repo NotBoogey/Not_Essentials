@@ -30,7 +30,7 @@ public final class PlayerProfileGUI {
     private static final MiniMessage MM = MiniMessage.miniMessage();
 
     private static Component clean(String mm) {
-        return clean(mm).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, false);
+        return MM.deserialize(mm).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, false);
     }
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
