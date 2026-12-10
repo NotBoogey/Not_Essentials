@@ -18,6 +18,7 @@ import me.notEssentials.managers.TabManager;
 import me.notEssentials.managers.VillageManager;
 import me.notEssentials.managers.WaystoneManager;
 import me.notEssentials.utils.SignInputUtil;
+import me.notEssentials.utils.UpdateChecker;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -69,6 +70,10 @@ public final class NotEssentials extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new WaystoneListener(waystoneManager, signInputUtil), this);
         getServer().getPluginManager().registerEvents(new ForbiddenItemListener(this), this);
 
+        UpdateChecker updateChecker = new UpdateChecker(this);
+        getServer().getPluginManager().registerEvents(updateChecker, this);
+        updateChecker.checkAsync();
+
         PluginCommand pvCommand = getCommand("playerview");
         if (pvCommand != null) {
             PlayerViewCommand executor = new PlayerViewCommand();
@@ -78,7 +83,7 @@ public final class NotEssentials extends JavaPlugin {
 
         PluginCommand neCommand = getCommand("notessentials");
         if (neCommand != null) {
-            NotEssentialsCommand neExecutor = new NotEssentialsCommand(this, tabManager, villageManager, waystoneManager);
+            NotEssentialsCommand neExecutor = new NotEssentialsCommand(this, tabManager, villageManager, waystoneManager, updateChecker);
             neCommand.setExecutor(neExecutor);
             neCommand.setTabCompleter(neExecutor);
         }

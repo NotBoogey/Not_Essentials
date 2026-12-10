@@ -2,6 +2,7 @@ package me.notEssentials.gui;
 
 import me.notEssentials.utils.OfflinePlayerData;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -27,6 +28,10 @@ import java.util.UUID;
 public final class PlayerProfileGUI {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
+
+    private static Component clean(String mm) {
+        return clean(mm).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, false);
+    }
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
     public static final int SLOT_HEAD = 13;
@@ -52,14 +57,14 @@ public final class PlayerProfileGUI {
         Inventory gui = Bukkit.createInventory(
                 holder,
                 54,
-                MM.deserialize("<gradient:#00D4FF:#007BFF>" + name + "</gradient><gray>'s Profile</gray>")
+                clean("<gradient:#00D4FF:#007BFF>" + name + "</gradient><gray>'s Profile</gray>")
         );
 
         // Player Head (unclickable)
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta skullMeta = (SkullMeta) head.getItemMeta();
         skullMeta.setOwningPlayer(target);
-        skullMeta.displayName(MM.deserialize("<gradient:#00D4FF:#007BFF>" + name + "</gradient>"));
+        skullMeta.displayName(clean("<gradient:#00D4FF:#007BFF>" + name + "</gradient>"));
         String statusLine = online
                 ? "<gray>Status: </gray><green>● Online</green>"
                 : "<gray>Status: </gray><red>● Offline</red>";
@@ -67,10 +72,10 @@ public final class PlayerProfileGUI {
                 ? "<gray>Server: </gray><aqua>Active Session</aqua>"
                 : "<gray>Last Seen: </gray><white>" + DATE_FORMAT.format(new Date(target.getLastSeen())) + "</white>";
         skullMeta.lore(List.of(
-                MM.deserialize("<dark_gray>───────────────</dark_gray>"),
-                MM.deserialize(statusLine),
-                MM.deserialize(lastSeenLine),
-                MM.deserialize("<dark_gray>───────────────</dark_gray>")
+                clean("<dark_gray>───────────────</dark_gray>"),
+                clean(statusLine),
+                clean(lastSeenLine),
+                clean("<dark_gray>───────────────</dark_gray>")
         ));
         head.setItemMeta(skullMeta);
         gui.setItem(SLOT_HEAD, head);
@@ -257,7 +262,7 @@ public final class PlayerProfileGUI {
     private static ItemStack createItem(Material material, String name, List<String> loreLines) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(MM.deserialize(name));
+        meta.displayName(clean(name));
         if (!loreLines.isEmpty()) {
             List<Component> lore = loreLines.stream().map(MM::deserialize).toList();
             meta.lore(lore);

@@ -21,12 +21,14 @@ public final class NotEssentialsCommand implements CommandExecutor, TabCompleter
     private final TabManager tabManager;
     private final VillageManager villageManager;
     private final WaystoneManager waystoneManager;
+    private final me.notEssentials.utils.UpdateChecker updateChecker;
 
-    public NotEssentialsCommand(NotEssentials plugin, TabManager tabManager, VillageManager villageManager, WaystoneManager waystoneManager) {
+    public NotEssentialsCommand(NotEssentials plugin, TabManager tabManager, VillageManager villageManager, WaystoneManager waystoneManager, me.notEssentials.utils.UpdateChecker updateChecker) {
         this.plugin = plugin;
         this.tabManager = tabManager;
         this.villageManager = villageManager;
         this.waystoneManager = waystoneManager;
+        this.updateChecker = updateChecker;
     }
 
     @Override
@@ -48,14 +50,19 @@ public final class NotEssentialsCommand implements CommandExecutor, TabCompleter
             return true;
         }
 
-        sender.sendMessage(MM.deserialize("<gray>Usage: </gray><aqua>/" + label + " reload</aqua>"));
+        if (args.length == 1 && args[0].equalsIgnoreCase("update")) {
+            updateChecker.downloadUpdate(sender);
+            return true;
+        }
+
+        sender.sendMessage(MM.deserialize("<gray>Usage: </gray><aqua>/" + label + " <reload|update></aqua>"));
         return true;
     }
 
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1 && sender.hasPermission(PERMISSION)) {
-            return List.of("reload");
+        if (args.length == 1 && (sender.hasPermission("not.reload") || sender.hasPermission("not.admin"))) {
+            return List.of("reload", "update");
         }
         return List.of();
     }

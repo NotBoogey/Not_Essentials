@@ -1,6 +1,6 @@
 # ✦ Not_Essentials
 
-![Version](https://img.shields.io/badge/version-v1.3-00D4FF?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v1.4-00D4FF?style=for-the-badge)
 ![Minecraft](https://img.shields.io/badge/Minecraft-26.3-22C55E?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-25-F59E0B?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Paper%20%2F%20Purpur-API-8B5CF6?style=for-the-badge)
@@ -37,6 +37,7 @@ A lightweight **Paper / Purpur 26.3** essentials, fast-travel, and anti-admin-ab
 | Command | Description | Permission |
 |---|---|---|
 | `/ne reload` | Reload plugin configurations | `not.reload` |
+| `/ne update` | Download the latest plugin update | `not.admin` |
 | `/waystone create [x y z]` | Create a Waystone at your location or coordinates | `not.waystone.create` *(or `not.waystone.admin`)* |
 | `/waystone list` | Open the admin Waystone management menu | `not.waystone.list` *(or `not.waystone.admin`)* |
 | `/gamemode <mode> [player]` | Change gamemode (`/gmc`, `/gms`, `/gma`, `/gmsp`) | `not.gamemode` / `not.gamemode.others` |
@@ -50,6 +51,6 @@ A lightweight **Paper / Purpur 26.3** essentials, fast-travel, and anti-admin-ab
 
 ## 🚀 Installation
 
-1. Download `Not_Essentials-1.3.jar` from the [Releases](https://github.com/th11rushbase1234com-commits/Not_Essentials/releases) page.
+1. Download `Not_Essentials-1.4.jar` from the [Releases](https://github.com/th11rushbase1234com-commits/Not_Essentials/releases) page.
 2. Place it in your server's `plugins/` folder (Paper or Purpur **26.3**, Java **25**).
 3. Restart your server and edit `config.yml` / `tabs.yml` as needed.

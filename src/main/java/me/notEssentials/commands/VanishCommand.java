@@ -7,6 +7,8 @@ import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,7 +22,6 @@ public final class VanishCommand implements CommandExecutor {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
     public static final Set<UUID> VANISHED = new HashSet<>();
-    private static final Map<UUID, GameMode> PREV_GAMEMODE = new HashMap<>();
     private static final Map<UUID, Boolean> PREV_ALLOW_FLIGHT = new HashMap<>();
     public static final String PERM_USE = "not.vanish";
     public static final String PERM_SEE = "not.vanish.see";
@@ -56,8 +57,6 @@ public final class VanishCommand implements CommandExecutor {
             for (Player other : Bukkit.getOnlinePlayers()) {
                 other.showPlayer(plugin, player);
             }
-            GameMode prevGm = PREV_GAMEMODE.remove(uuid);
-            if (prevGm != null) player.setGameMode(prevGm);
             Boolean prevFlight = PREV_ALLOW_FLIGHT.remove(uuid);
             if (prevFlight != null && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
                 player.setAllowFlight(prevFlight);
@@ -73,11 +72,15 @@ public final class VanishCommand implements CommandExecutor {
             ));
         } else {
             VANISHED.add(uuid);
-            PREV_GAMEMODE.put(uuid, player.getGameMode());
             PREV_ALLOW_FLIGHT.put(uuid, player.getAllowFlight());
-            player.setGameMode(GameMode.ADVENTURE);
             player.setAllowFlight(true);
             player.setFlying(true);
+
+            for (Entity entity : player.getNearbyEntities(64, 64, 64)) {
+                if (entity instanceof Mob mob && player.equals(mob.getTarget())) {
+                    mob.setTarget(null);
+                }
+            }
 
             for (Player other : Bukkit.getOnlinePlayers()) {
                 if (!other.equals(player) && !other.hasPermission(PERM_SEE)) {

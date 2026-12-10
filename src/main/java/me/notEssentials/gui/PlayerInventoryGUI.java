@@ -1,6 +1,8 @@
 package me.notEssentials.gui;
 
 import me.notEssentials.utils.OfflinePlayerData;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -17,6 +19,10 @@ import java.util.UUID;
 public final class PlayerInventoryGUI {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
+
+    private static Component clean(String mm) {
+        return clean(mm).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, false);
+    }
     public static final int SLOT_BACK = 53;
 
     private PlayerInventoryGUI() {
@@ -25,7 +31,7 @@ public final class PlayerInventoryGUI {
     public static void openInventory(Player viewer, OfflinePlayer target) {
         String name = target.getName() != null ? target.getName() : "Unknown";
         TargetInvHolder holder = new TargetInvHolder(target.getUniqueId());
-        Inventory gui = Bukkit.createInventory(holder, 54, MM.deserialize("<gradient:#00D4FF:#007BFF>" + name + "</gradient><gray>'s Inventory</gray>"));
+        Inventory gui = Bukkit.createInventory(holder, 54, clean("<gradient:#00D4FF:#007BFF>" + name + "</gradient><gray>'s Inventory</gray>"));
 
         if (target.isOnline() && target.getPlayer() != null) {
             PlayerInventory targetInv = target.getPlayer().getInventory();
@@ -46,7 +52,7 @@ public final class PlayerInventoryGUI {
 
         ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
         ItemMeta fillerMeta = filler.getItemMeta();
-        fillerMeta.displayName(MM.deserialize(" "));
+        fillerMeta.displayName(clean(" "));
         filler.setItemMeta(fillerMeta);
         for (int i = 41; i < 53; i++) {
             gui.setItem(i, filler);
@@ -54,7 +60,7 @@ public final class PlayerInventoryGUI {
 
         ItemStack back = new ItemStack(Material.ARROW);
         ItemMeta backMeta = back.getItemMeta();
-        backMeta.displayName(MM.deserialize("<yellow>« Back to Profile</yellow>"));
+        backMeta.displayName(clean("<yellow>« Back to Profile</yellow>"));
         back.setItemMeta(backMeta);
         gui.setItem(SLOT_BACK, back);
 
@@ -69,7 +75,7 @@ public final class PlayerInventoryGUI {
 
         String name = target.getName() != null ? target.getName() : "Unknown";
         TargetEnderHolder holder = new TargetEnderHolder(target.getUniqueId());
-        Inventory gui = Bukkit.createInventory(holder, 27, MM.deserialize("<light_purple>" + name + "</light_purple><gray>'s Ender Chest</gray>"));
+        Inventory gui = Bukkit.createInventory(holder, 27, clean("<light_purple>" + name + "</light_purple><gray>'s Ender Chest</gray>"));
         ItemStack[] contents = OfflinePlayerData.getEnderChest(target.getUniqueId());
         gui.setContents(contents);
         viewer.openInventory(gui);
