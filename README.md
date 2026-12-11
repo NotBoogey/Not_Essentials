@@ -57,6 +57,6 @@ A lightweight **Paper / Purpur 26.3** essentials, fast-travel, and anti-cheat pl
 
 ## 🚀 Installation
 
-1. Download `Not_Essentials-1.6.jar` from the [Releases](https://github.com/th11rushbase1234com-commits/Not_Essentials/releases) page.
+1. Download `Not_Essentials-1.6.jar` from the [Releases](https://github.com/NotBoogey/Not_Essentials/releases) page.
 2. Place it in your server's `plugins/` folder (Paper or Purpur **26.3**, Java **25**).
 3. Restart your server and edit `config.yml` / `tabs.yml` as needed.
