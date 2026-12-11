@@ -249,6 +249,15 @@ public final class RankManager {
         }
         team.setOption(Team.Option.NAME_TAG_VISIBILITY,
                 hidden ? Team.OptionStatus.NEVER : Team.OptionStatus.ALWAYS);
+        net.kyori.adventure.text.format.TextColor tc = colorComp.color();
+        if (tc == null && !colorComp.children().isEmpty()) {
+            tc = colorComp.children().get(0).color();
+        }
+        if (tc != null) {
+            team.color(net.kyori.adventure.text.format.NamedTextColor.nearestTo(tc));
+        } else {
+            team.color(net.kyori.adventure.text.format.NamedTextColor.WHITE);
+        }
         team.prefix(rank.isShowNametag() && !rank.getPrefix().isEmpty()
                 ? prefixComp.append(Component.text(" "))
                 : Component.empty());
