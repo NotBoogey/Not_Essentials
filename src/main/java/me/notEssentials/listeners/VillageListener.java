@@ -34,8 +34,9 @@ public final class VillageListener implements Listener {
     public VillageListener(VillageManager villageManager) {
         this.villageManager = villageManager;
         for (Structure structure : Registry.STRUCTURE) {
-            if (!"minecraft".equals(structure.getKey().getNamespace())
-                    && structure.getKey().getKey().toLowerCase(Locale.ROOT).contains("village")) {
+            org.bukkit.NamespacedKey key = Registry.STRUCTURE.getKey(structure);
+            if (key != null && !"minecraft".equals(key.getNamespace())
+                    && key.getKey().toLowerCase(Locale.ROOT).contains("village")) {
                 customVillageStructures.add(structure);
             }
         }

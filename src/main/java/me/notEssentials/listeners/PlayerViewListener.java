@@ -3,7 +3,7 @@ package me.notEssentials.listeners;
 import me.notEssentials.gui.PlayerInventoryGUI;
 import me.notEssentials.gui.PlayerProfileGUI;
 import me.notEssentials.utils.OfflinePlayerData;
-import me.notEssentials.utils.SignInputUtil;
+import me.notEssentials.utils.ChatInputUtil;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -23,10 +23,10 @@ import java.util.UUID;
 public final class PlayerViewListener implements Listener {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
-    private final SignInputUtil signInputUtil;
+    private final ChatInputUtil chatInputUtil;
 
-    public PlayerViewListener(SignInputUtil signInputUtil) {
-        this.signInputUtil = signInputUtil;
+    public PlayerViewListener(ChatInputUtil chatInputUtil) {
+        this.chatInputUtil = chatInputUtil;
     }
 
     @EventHandler
@@ -48,7 +48,7 @@ public final class PlayerViewListener implements Listener {
                 case PlayerProfileGUI.SLOT_ENDERCHEST -> PlayerInventoryGUI.openEnderChest(viewer, target);
                 case PlayerProfileGUI.SLOT_XP -> {
                     viewer.closeInventory();
-                    signInputUtil.open(viewer, "^^^^^^^^^^", "Enter XP Level", input -> {
+                    chatInputUtil.open(viewer, "Enter XP Level", input -> {
                         try {
                             int level = Math.max(0, Integer.parseInt(input));
                             if (onlineTarget != null) {
@@ -130,6 +130,16 @@ public final class PlayerViewListener implements Listener {
                 PlayerInventoryGUI.syncInventoryToTarget(event.getInventory(), target);
                 PlayerProfileGUI.open(viewer, target);
             }
+        } else if (holder instanceof PlayerInventoryGUI.TargetEnderHolder enderHolder) {
+            int rawSlot = event.getRawSlot();
+            if (rawSlot >= 27 && rawSlot <= 34) {
+                event.setCancelled(true);
+            } else if (rawSlot == PlayerInventoryGUI.SLOT_ENDER_BACK) {
+                event.setCancelled(true);
+                OfflinePlayer target = Bukkit.getOfflinePlayer(enderHolder.getTargetUuid());
+                PlayerInventoryGUI.syncEnderChestToTarget(event.getInventory(), target);
+                PlayerProfileGUI.open(viewer, target);
+            }
         }
     }
 
@@ -140,7 +150,8 @@ public final class PlayerViewListener implements Listener {
             OfflinePlayer target = Bukkit.getOfflinePlayer(invHolder.getTargetUuid());
             PlayerInventoryGUI.syncInventoryToTarget(event.getInventory(), target);
         } else if (holder instanceof PlayerInventoryGUI.TargetEnderHolder enderHolder) {
-            PlayerInventoryGUI.syncEnderChestToTarget(event.getInventory(), enderHolder.getTargetUuid());
+            OfflinePlayer target = Bukkit.getOfflinePlayer(enderHolder.getTargetUuid());
+            PlayerInventoryGUI.syncEnderChestToTarget(event.getInventory(), target);
         }
     }
 }

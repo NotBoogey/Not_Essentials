@@ -264,7 +264,7 @@ public final class PlayerProfileGUI {
         ItemMeta meta = item.getItemMeta();
         meta.displayName(clean(name));
         if (!loreLines.isEmpty()) {
-            List<Component> lore = loreLines.stream().map(MM::deserialize).toList();
+            List<Component> lore = loreLines.stream().map(PlayerProfileGUI::clean).toList();
             meta.lore(lore);
         }
         item.setItemMeta(meta);

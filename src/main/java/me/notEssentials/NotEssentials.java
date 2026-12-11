@@ -4,20 +4,24 @@ import me.notEssentials.commands.GamemodeCommand;
 import me.notEssentials.commands.GodCommand;
 import me.notEssentials.commands.NotEssentialsCommand;
 import me.notEssentials.commands.PlayerViewCommand;
+import me.notEssentials.commands.RankCommand;
 import me.notEssentials.commands.SpawnCommand;
 import me.notEssentials.commands.VanishCommand;
 import me.notEssentials.commands.WaystoneCommand;
 import me.notEssentials.listeners.ForbiddenItemListener;
 import me.notEssentials.listeners.JoinLeaveListener;
 import me.notEssentials.listeners.PlayerViewListener;
+import me.notEssentials.listeners.RankDisplayListener;
+import me.notEssentials.listeners.RankGUIListener;
 import me.notEssentials.listeners.TabListener;
 import me.notEssentials.listeners.VanishListener;
 import me.notEssentials.listeners.VillageListener;
 import me.notEssentials.listeners.WaystoneListener;
+import me.notEssentials.managers.RankManager;
 import me.notEssentials.managers.TabManager;
 import me.notEssentials.managers.VillageManager;
 import me.notEssentials.managers.WaystoneManager;
-import me.notEssentials.utils.SignInputUtil;
+import me.notEssentials.utils.ChatInputUtil;
 import me.notEssentials.utils.UpdateChecker;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.command.PluginCommand;
@@ -27,6 +31,11 @@ public final class NotEssentials extends JavaPlugin {
 
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
     private TabManager tabManager;
+    private RankManager rankManager;
+
+    public RankManager getRankManager() {
+        return rankManager;
+    }
 
     @Override
     public void onEnable() {
@@ -60,15 +69,18 @@ public final class NotEssentials extends JavaPlugin {
             }
         }, 20L, 10L);
         VillageManager villageManager = new VillageManager(this, waystoneManager);
-        SignInputUtil signInputUtil = new SignInputUtil(this);
-        getServer().getPluginManager().registerEvents(signInputUtil, this);
+        this.rankManager = new RankManager(this);
+        ChatInputUtil chatInputUtil = new ChatInputUtil(this);
+        getServer().getPluginManager().registerEvents(chatInputUtil, this);
         getServer().getPluginManager().registerEvents(new JoinLeaveListener(this), this);
-        getServer().getPluginManager().registerEvents(new PlayerViewListener(signInputUtil), this);
+        getServer().getPluginManager().registerEvents(new PlayerViewListener(chatInputUtil), this);
         getServer().getPluginManager().registerEvents(new VanishListener(this), this);
         getServer().getPluginManager().registerEvents(new TabListener(tabManager), this);
         getServer().getPluginManager().registerEvents(new VillageListener(villageManager), this);
-        getServer().getPluginManager().registerEvents(new WaystoneListener(waystoneManager, signInputUtil), this);
+        getServer().getPluginManager().registerEvents(new WaystoneListener(waystoneManager, chatInputUtil), this);
         getServer().getPluginManager().registerEvents(new ForbiddenItemListener(this), this);
+        getServer().getPluginManager().registerEvents(new RankDisplayListener(this, rankManager), this);
+        getServer().getPluginManager().registerEvents(new RankGUIListener(rankManager, chatInputUtil), this);
 
         UpdateChecker updateChecker = new UpdateChecker(this);
         getServer().getPluginManager().registerEvents(updateChecker, this);
@@ -83,9 +95,16 @@ public final class NotEssentials extends JavaPlugin {
 
         PluginCommand neCommand = getCommand("notessentials");
         if (neCommand != null) {
-            NotEssentialsCommand neExecutor = new NotEssentialsCommand(this, tabManager, villageManager, waystoneManager, updateChecker);
+            NotEssentialsCommand neExecutor = new NotEssentialsCommand(this, tabManager, villageManager, waystoneManager, rankManager, updateChecker);
             neCommand.setExecutor(neExecutor);
             neCommand.setTabCompleter(neExecutor);
+        }
+
+        PluginCommand rankCmd = getCommand("rank");
+        if (rankCmd != null) {
+            RankCommand rankExecutor = new RankCommand(rankManager);
+            rankCmd.setExecutor(rankExecutor);
+            rankCmd.setTabCompleter(rankExecutor);
         }
 
         SpawnCommand spawnCommand = new SpawnCommand(this);
@@ -120,6 +139,8 @@ public final class NotEssentials extends JavaPlugin {
             waystoneCmd.setExecutor(wsExecutor);
             waystoneCmd.setTabCompleter(wsExecutor);
         }
+
+
 
         String version = getPluginMeta().getVersion();
         getComponentLogger().info(MINI_MESSAGE.deserialize(

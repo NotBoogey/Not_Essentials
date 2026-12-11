@@ -16,7 +16,7 @@ import java.util.List;
 public final class PlayerViewCommand implements CommandExecutor, TabCompleter {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
-    private static final String PERMISSION = "not.playerview.admin";
+    private static final String PERMISSION = "not.playerview";
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {

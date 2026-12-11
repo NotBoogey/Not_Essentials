@@ -62,6 +62,9 @@ public final class VanishCommand implements CommandExecutor {
                 player.setAllowFlight(prevFlight);
                 if (!prevFlight) player.setFlying(false);
             }
+            if (plugin.getRankManager() != null) {
+                plugin.getRankManager().applyToPlayer(player);
+            }
             String joinMsg = plugin.getConfig().getString(
                     "messages.join",
                     "<dark_gray>[</dark_gray><green>+</green><dark_gray>]</dark_gray> <aqua><player></aqua> <gray>Connected!</gray>"
@@ -86,6 +89,9 @@ public final class VanishCommand implements CommandExecutor {
                 if (!other.equals(player) && !other.hasPermission(PERM_SEE)) {
                     other.hidePlayer(plugin, player);
                 }
+            }
+            if (plugin.getRankManager() != null) {
+                plugin.getRankManager().applyToPlayer(player);
             }
             String leaveMsg = plugin.getConfig().getString(
                     "messages.leave",

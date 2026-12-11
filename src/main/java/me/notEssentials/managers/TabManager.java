@@ -82,14 +82,19 @@ public final class TabManager {
 
         List<String> headerLines = tabConfig.getStringList("header");
         List<String> footerLines = tabConfig.getStringList("footer");
-        String playerFormat = tabConfig.getString("player-format", "<gray>%player%</gray>");
 
         Component header = formatLines(player, headerLines);
         Component footer = formatLines(player, footerLines);
-        Component listName = format(player, playerFormat);
 
         player.sendPlayerListHeaderAndFooter(header, footer);
-        player.playerListName(listName);
+
+        RankManager rankManager = plugin.getRankManager();
+        if (rankManager != null) {
+            RankManager.Rank rank = rankManager.getPlayerRank(player.getUniqueId());
+            if (rank != null) {
+                rankManager.applyVisuals(player, rank);
+            }
+        }
     }
 
     private Component formatLines(Player player, List<String> lines) {

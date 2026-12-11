@@ -3,7 +3,7 @@ package me.notEssentials.listeners;
 import me.notEssentials.commands.WaystoneCommand;
 import me.notEssentials.gui.WaystoneGUI;
 import me.notEssentials.managers.WaystoneManager;
-import me.notEssentials.utils.SignInputUtil;
+import me.notEssentials.utils.ChatInputUtil;
 import me.notEssentials.utils.WaystoneShrineBuilder;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Location;
@@ -31,11 +31,11 @@ public final class WaystoneListener implements Listener {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private final WaystoneManager waystoneManager;
-    private final SignInputUtil signInputUtil;
+    private final ChatInputUtil chatInputUtil;
 
-    public WaystoneListener(WaystoneManager waystoneManager, SignInputUtil signInputUtil) {
+    public WaystoneListener(WaystoneManager waystoneManager, ChatInputUtil chatInputUtil) {
         this.waystoneManager = waystoneManager;
-        this.signInputUtil = signInputUtil;
+        this.chatInputUtil = chatInputUtil;
     }
 
     @EventHandler
@@ -139,7 +139,7 @@ public final class WaystoneListener implements Listener {
             switch (event.getRawSlot()) {
                 case WaystoneGUI.MANAGE_RENAME -> {
                     player.closeInventory();
-                    signInputUtil.open(player, "^^^^^^^^^^", "Enter New Name", input -> {
+                    chatInputUtil.open(player, "Enter New Name", input -> {
                         if (!input.isEmpty()) {
                             waystoneManager.renameWaystone(ws.getId(), input);
                             player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 1.2f);

@@ -1,6 +1,7 @@
 package me.notEssentials.commands;
 
 import me.notEssentials.NotEssentials;
+import me.notEssentials.managers.RankManager;
 import me.notEssentials.managers.TabManager;
 import me.notEssentials.managers.VillageManager;
 import me.notEssentials.managers.WaystoneManager;
@@ -21,13 +22,15 @@ public final class NotEssentialsCommand implements CommandExecutor, TabCompleter
     private final TabManager tabManager;
     private final VillageManager villageManager;
     private final WaystoneManager waystoneManager;
+    private final RankManager rankManager;
     private final me.notEssentials.utils.UpdateChecker updateChecker;
 
-    public NotEssentialsCommand(NotEssentials plugin, TabManager tabManager, VillageManager villageManager, WaystoneManager waystoneManager, me.notEssentials.utils.UpdateChecker updateChecker) {
+    public NotEssentialsCommand(NotEssentials plugin, TabManager tabManager, VillageManager villageManager, WaystoneManager waystoneManager, RankManager rankManager, me.notEssentials.utils.UpdateChecker updateChecker) {
         this.plugin = plugin;
         this.tabManager = tabManager;
         this.villageManager = villageManager;
         this.waystoneManager = waystoneManager;
+        this.rankManager = rankManager;
         this.updateChecker = updateChecker;
     }
 
@@ -44,6 +47,7 @@ public final class NotEssentialsCommand implements CommandExecutor, TabCompleter
             villageManager.load();
             waystoneManager.load();
             waystoneManager.refreshAllWaystoneSkins();
+            rankManager.load();
             sender.sendMessage(MM.deserialize(
                     "<gradient:#00D4FF:#007BFF>Not Essentials</gradient> <dark_gray>>></dark_gray> <green>All configurations reloaded.</green>"
             ));

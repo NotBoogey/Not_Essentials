@@ -24,6 +24,7 @@ public final class PlayerInventoryGUI {
         return MM.deserialize("<!italic>" + mm).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, false);
     }
     public static final int SLOT_BACK = 53;
+    public static final int SLOT_ENDER_BACK = 35;
 
     private PlayerInventoryGUI() {
     }
@@ -68,16 +69,31 @@ public final class PlayerInventoryGUI {
     }
 
     public static void openEnderChest(Player viewer, OfflinePlayer target) {
-        if (target.isOnline() && target.getPlayer() != null) {
-            viewer.openInventory(target.getPlayer().getEnderChest());
-            return;
-        }
-
         String name = target.getName() != null ? target.getName() : "Unknown";
         TargetEnderHolder holder = new TargetEnderHolder(target.getUniqueId());
-        Inventory gui = Bukkit.createInventory(holder, 27, clean("<light_purple>" + name + "</light_purple><gray>'s Ender Chest</gray>"));
-        ItemStack[] contents = OfflinePlayerData.getEnderChest(target.getUniqueId());
-        gui.setContents(contents);
+        Inventory gui = Bukkit.createInventory(holder, 36, clean("<light_purple>" + name + "</light_purple><gray>'s Ender Chest</gray>"));
+
+        ItemStack[] contents = (target.isOnline() && target.getPlayer() != null)
+                ? target.getPlayer().getEnderChest().getContents()
+                : OfflinePlayerData.getEnderChest(target.getUniqueId());
+        for (int i = 0; i < 27 && i < contents.length; i++) {
+            gui.setItem(i, contents[i]);
+        }
+
+        ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
+        ItemMeta fillerMeta = filler.getItemMeta();
+        fillerMeta.displayName(clean(" "));
+        filler.setItemMeta(fillerMeta);
+        for (int i = 27; i < 35; i++) {
+            gui.setItem(i, filler);
+        }
+
+        ItemStack back = new ItemStack(Material.ARROW);
+        ItemMeta backMeta = back.getItemMeta();
+        backMeta.displayName(clean("<yellow>« Back to Profile</yellow>"));
+        back.setItemMeta(backMeta);
+        gui.setItem(SLOT_ENDER_BACK, back);
+
         viewer.openInventory(gui);
     }
 
@@ -102,8 +118,16 @@ public final class PlayerInventoryGUI {
         }
     }
 
-    public static void syncEnderChestToTarget(Inventory gui, UUID targetUuid) {
-        OfflinePlayerData.setEnderChest(targetUuid, gui.getContents());
+    public static void syncEnderChestToTarget(Inventory gui, OfflinePlayer target) {
+        ItemStack[] contents = new ItemStack[27];
+        for (int i = 0; i < 27; i++) {
+            contents[i] = gui.getItem(i);
+        }
+        if (target.isOnline() && target.getPlayer() != null) {
+            target.getPlayer().getEnderChest().setContents(contents);
+        } else {
+            OfflinePlayerData.setEnderChest(target.getUniqueId(), contents);
+        }
     }
 
     public static final class TargetInvHolder implements InventoryHolder {

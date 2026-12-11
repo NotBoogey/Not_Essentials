@@ -48,6 +48,12 @@ commands:
   god:
     description: Toggle god mode
     usage: /<command> [player]
+  rank:
+    description: Manage ranks and permissions
+    usage: /<command> [create <name> | set <player> <rank> | delete <rank>]
+  fakeplayer:
+    description: Spawn or remove a fake player mannequin
+    usage: /<command> <name> | /<command> remove <name>
 
 permissions:
   not.admin:
@@ -65,6 +71,8 @@ permissions:
       not.gamemode.others: true
       not.god: true
       not.god.others: true
+      not.rank.admin: true
+      not.fakeplayer: true
   not.reload:
     description: Allows reloading plugin configs
     default: op
@@ -106,4 +114,7 @@ permissions:
     default: op
   not.god.others:
     description: Allows toggling god mode for others
+    default: op
+  not.fakeplayer:
+    description: Allows spawning and removing fake players
     default: op

@@ -243,12 +243,16 @@ public final class WaystoneGUI {
         player.openInventory(gui);
     }
 
+    private static Component clean(String mm) {
+        return MM.deserialize("<!italic>" + mm).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, false);
+    }
+
     private static ItemStack createItem(Material material, String name, List<String> loreLines) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(MM.deserialize("<!italic>" + name));
+        meta.displayName(clean(name));
         if (!loreLines.isEmpty()) {
-            List<Component> lore = loreLines.stream().map(line -> MM.deserialize("<!italic>" + line)).toList();
+            List<Component> lore = loreLines.stream().map(WaystoneGUI::clean).toList();
             meta.lore(lore);
         }
         item.setItemMeta(meta);
