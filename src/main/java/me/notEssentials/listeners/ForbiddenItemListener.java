@@ -1,6 +1,7 @@
 package me.notEssentials.listeners;
 
 import me.notEssentials.utils.ForbiddenItemUtil;
+import io.papermc.paper.event.player.PlayerPickBlockEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.NamespacedKey;
@@ -42,6 +43,21 @@ public class ForbiddenItemListener implements Listener {
 
     public ForbiddenItemListener(Plugin plugin) {
         this.plugin = plugin;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPickBlock(PlayerPickBlockEvent event) {
+        Player player = event.getPlayer();
+        if (player.getGameMode() != org.bukkit.GameMode.CREATIVE) return;
+        int targetSlot = event.getTargetSlot();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (targetSlot >= 0 && targetSlot < player.getInventory().getSize()) {
+                ItemStack item = player.getInventory().getItem(targetSlot);
+                if (item != null && !item.getType().isAir()) {
+                    ForbiddenItemUtil.markForbidden(item);
+                }
+            }
+        });
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
