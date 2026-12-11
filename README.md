@@ -5,7 +5,7 @@
 ![Java](https://img.shields.io/badge/Java-25-F59E0B?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Paper%20%2F%20Purpur-API-8B5CF6?style=for-the-badge)
 
-A lightweight **Paper / Purpur 26.3** essentials, fast-travel, and anti-admin-abuse plugin with **Waystones**, **Essential Utilities**, and **Custom TAB** — working 100% vanilla with no client mods or resource packs.
+A lightweight **Paper / Purpur 26.3** essentials, fast-travel, and anti-cheat plugin with **Waystones**, **Essential Utilities**, and **Custom TAB** — working 100% vanilla with no client mods or resource packs.
 
 ---
 
