@@ -41,6 +41,7 @@ public final class RankManager {
     private final Map<String, Rank> ranks = new LinkedHashMap<>();
     private final Map<UUID, String> playerRanks = new HashMap<>();
     private final Map<UUID, PermissionAttachment> attachments = new HashMap<>();
+    private Scoreboard rankScoreboard;
 
     public RankManager(NotEssentials plugin) {
         this.plugin = plugin;
@@ -102,6 +103,15 @@ public final class RankManager {
             }
         }
 
+        // Clean up any leftover ne_ teams from main scoreboard and use a dedicated scoreboard
+        Scoreboard mainSb = Bukkit.getScoreboardManager().getMainScoreboard();
+        for (Team t : new ArrayList<>(mainSb.getTeams())) {
+            if (t.getName().startsWith("ne_")) {
+                t.unregister();
+            }
+        }
+        this.rankScoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
+
         refreshAllOnline();
     }
 
@@ -128,6 +138,15 @@ public final class RankManager {
         config.set(base + "visibility.chat", rank.isShowChat());
         config.set(base + "permissions", new ArrayList<>(rank.getPermissions()));
         saveFile();
+        // Clean up any leftover ne_ teams from main scoreboard and use a dedicated scoreboard
+        Scoreboard mainSb = Bukkit.getScoreboardManager().getMainScoreboard();
+        for (Team t : new ArrayList<>(mainSb.getTeams())) {
+            if (t.getName().startsWith("ne_")) {
+                t.unregister();
+            }
+        }
+        this.rankScoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
+
         refreshAllOnline();
     }
 
@@ -136,6 +155,15 @@ public final class RankManager {
         ranks.remove(key);
         config.set("ranks." + key, null);
         saveFile();
+        // Clean up any leftover ne_ teams from main scoreboard and use a dedicated scoreboard
+        Scoreboard mainSb = Bukkit.getScoreboardManager().getMainScoreboard();
+        for (Team t : new ArrayList<>(mainSb.getTeams())) {
+            if (t.getName().startsWith("ne_")) {
+                t.unregister();
+            }
+        }
+        this.rankScoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
+
         refreshAllOnline();
     }
 
@@ -232,9 +260,14 @@ public final class RankManager {
         }
         player.playerListName(tabName.decoration(TextDecoration.ITALIC, false));
 
-        // Scoreboard Team for TAB sorting + Nametag
-        Scoreboard sb = Bukkit.getScoreboardManager().getMainScoreboard();
-        for (Team t : sb.getTeams()) {
+        // Dedicated Scoreboard for TAB sorting + Nametag (keeps /team list clean)
+        if (rankScoreboard == null) {
+            rankScoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
+        }
+        if (!player.getScoreboard().equals(rankScoreboard)) {
+            player.setScoreboard(rankScoreboard);
+        }
+        for (Team t : rankScoreboard.getTeams()) {
             if (t.getName().startsWith("ne_") && t.hasEntry(player.getName())) {
                 t.removeEntry(player.getName());
             }
@@ -243,9 +276,9 @@ public final class RankManager {
         String teamName = String.format("ne_%04d_%s", invWeight, rank.getId().toLowerCase());
         if (teamName.length() > 16) teamName = teamName.substring(0, 16);
 
-        Team team = sb.getTeam(teamName);
+        Team team = rankScoreboard.getTeam(teamName);
         if (team == null) {
-            team = sb.registerNewTeam(teamName);
+            team = rankScoreboard.registerNewTeam(teamName);
         }
         team.setOption(Team.Option.NAME_TAG_VISIBILITY,
                 hidden ? Team.OptionStatus.NEVER : Team.OptionStatus.ALWAYS);
